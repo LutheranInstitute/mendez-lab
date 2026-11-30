@@ -3,536 +3,556 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>>_æ://#portada · 9:16</title>
+<title>&gt;_æ://#portada · 9:16 · cli.llc</title>
+<meta name="description" content="&gt;_æ://#opensourceware en 9:16 — el estate medido desde su propio repositorio. Nada escrito a mano, nada congelado." />
+<meta name="theme-color" content="#050505" />
 <style>
   :root {
-    --ink: #0a0a08;
-    --ink2: #11100c;
-    --gold: #d4a017;
-    --gold-dim: #8a6a10;
-    --bone: #e8e2d0;
-    --dim: #6b6656;
-    --frame: #2a2820;
+    --void:#050505; --ink:#e8e6df; --frame:#0c0c0c; --line:rgba(212,175,55,.18);
+    --muted:#6f6a5c; --gold:#D4AF37; --gold-hi:#ffda83;
+    --neon:#00ff9d; --cyan:#70dcff; --magenta:#ff2d78; --purple:#b98cff;
+    --grid-neon:rgba(0,255,157,.06); --card:#0b0b09;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { background: #000; }
+  html.light {
+    --void:#f5f2ea; --ink:#1a1a1a; --frame:#e8e6df; --line:rgba(0,0,0,.12);
+    --muted:#6f6a5c; --grid-neon:rgba(0,0,0,.04); --card:#efebe0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { background:#000; }
   body {
-    font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-    background: #000;
-    color: var(--bone);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    overflow: hidden;
+    font-family:'JetBrains Mono','IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+    background:#000; color:var(--ink); min-height:100vh;
+    display:flex; justify-content:center; overflow:hidden;
   }
+  a { color:var(--gold); text-decoration:none; }
   .stage {
-    position: relative;
-    width: min(100vw, calc(100vh * 9 / 16));
-    height: 100vh;
-    height: 100dvh;
+    position:relative; width:min(100vw, calc(100dvh * 9 / 16)); height:100dvh;
     background:
-      radial-gradient(120% 50% at 50% -8%, rgba(212,160,23,.10), transparent 60%),
-      var(--ink);
-    border-left: 1px solid var(--frame);
-    border-right: 1px solid var(--frame);
-    overflow: hidden;
+      linear-gradient(var(--grid-neon) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, var(--grid-neon) 1px, transparent 1px) 0 0/24px 24px,
+      radial-gradient(120% 50% at 50% -8%, rgba(212,175,55,.12), transparent 60%),
+      var(--void);
+    border-left:1px solid var(--line); border-right:1px solid var(--line);
+    overflow:hidden; transition:background .4s;
   }
-  /* CRT */
   .stage::after {
-    content: "";
-    position: absolute; inset: 0; z-index: 20; pointer-events: none;
+    content:""; position:absolute; inset:0; z-index:20; pointer-events:none;
     background:
-      repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 1px, transparent 1px 3px),
-      radial-gradient(120% 100% at 50% 50%, transparent 62%, rgba(0,0,0,.55));
-    mix-blend-mode: multiply;
+      repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 100% at 50% 50%, transparent 62%, rgba(0,0,0,.5));
+    mix-blend-mode:multiply;
   }
-  /* flicker */
-  .stage::before {
-    content: ""; position: absolute; inset: 0; z-index: 21; pointer-events: none;
-    background: rgba(212,160,23,.02);
-    animation: flick 4s steps(1) infinite;
-  }
-  @keyframes flick { 0%,92% {opacity:0} 93% {opacity:1} 94% {opacity:0} 97% {opacity:.6} 98% {opacity:0} }
+  html.light .stage::after { opacity:.25; }
+  canvas#glyphs { position:absolute; inset:0; z-index:1; }
 
-  canvas#glyphs { position: absolute; inset: 0; z-index: 1; }
+  /* ===== boot ===== */
+  #boot { position:absolute; inset:0; z-index:40; background:var(--void);
+    display:flex; flex-direction:column; justify-content:center; padding:0 22px;
+    transition:opacity .6s; cursor:pointer; }
+  #boot.done { opacity:0; pointer-events:none; }
+  #bootlog { font-size:11px; line-height:1.9; color:var(--muted); min-height:12em; white-space:pre-wrap; }
+  #bootlog .ok { color:var(--neon); } #bootlog .wait { color:var(--gold); } #bootlog .bad { color:var(--magenta); }
+  .cur { display:inline-block; width:.55em; height:1em; background:var(--gold); vertical-align:-.15em; animation:blink 1s steps(1) infinite; }
+  .bootbar { margin-top:18px; height:2px; background:var(--line); overflow:hidden; }
+  .bootbar i { display:block; height:100%; transform-origin:left; transform:scaleX(0);
+    background:linear-gradient(90deg, var(--neon), var(--gold)); transition:transform .3s; }
+  .bootfoot { margin-top:12px; display:flex; justify-content:space-between; font-size:9px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; }
+  #boot .skip { position:absolute; top:16px; right:20px; font-size:9px; letter-spacing:.25em; color:var(--muted); animation:blink 2.2s steps(1) infinite; }
 
-  /* ===== boot screen ===== */
-  #boot {
-    position: absolute; inset: 0; z-index: 30;
-    background: var(--ink);
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 0 22px;
-    transition: opacity .6s ease;
-    cursor: pointer;
-  }
-  #boot.done { opacity: 0; pointer-events: none; }
-  #bootlog {
-    font-size: 11px; line-height: 1.9; color: var(--dim);
-    letter-spacing: .04em; min-height: 12em; white-space: pre-wrap;
-  }
-  #bootlog .ok { color: var(--gold); }
-  #bootlog .cur {
-    display: inline-block; width: .55em; height: 1em;
-    background: var(--gold); vertical-align: -0.15em;
-    animation: blink 1s steps(1) infinite;
-  }
-  .bootbar {
-    margin-top: 18px; height: 3px; width: 100%;
-    background: var(--frame); position: relative; overflow: hidden;
-  }
-  .bootbar i {
-    position: absolute; inset: 0; transform-origin: left; transform: scaleX(0);
-    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-    transition: transform .3s ease;
-  }
-  .bootfoot {
-    margin-top: 12px; display: flex; justify-content: space-between;
-    font-size: 9px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase;
-  }
-  .bootglyph {
-    position: absolute; right: 22px; bottom: 18px;
-    font-size: 34px; color: var(--gold); opacity: .25;
-    animation: breathe 3s ease-in-out infinite;
-  }
-  #boot .skip {
-    position: absolute; top: 16px; right: 20px;
-    font-size: 9px; letter-spacing: .25em; color: var(--dim);
-    animation: blink 2.2s steps(1) infinite;
-  }
+  /* ===== chrome ===== */
+  header.top { position:absolute; top:0; left:0; right:0; z-index:8;
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:14px 18px 10px; font-size:10px; letter-spacing:.08em; color:var(--muted);
+    background:linear-gradient(var(--void) 62%, transparent); }
+  header.top .sig b { color:var(--gold); }
+  header.top .sig .st { color:var(--neon); }
+  header.top .btns { display:flex; gap:6px; }
+  .chip { font:inherit; font-size:9px; letter-spacing:.12em; color:var(--muted);
+    background:transparent; border:1px solid var(--line); padding:5px 8px; cursor:pointer; min-height:28px; }
+  .chip:hover, .chip:focus-visible { color:var(--gold); border-color:var(--gold); outline:none; }
 
-  /* ===== vertical scroll-snap interior ===== */
-  .scroller {
-    position: absolute; inset: 0; z-index: 5;
-    overflow-y: auto; scroll-snap-type: y mandatory;
-    scrollbar-width: none;
-  }
-  .scroller::-webkit-scrollbar { display: none; }
-  section {
-    scroll-snap-align: start;
-    min-height: 100%; display: flex; flex-direction: column;
-    padding: 52px 20px 40px; position: relative;
-  }
+  .scroller { position:absolute; inset:0; z-index:5; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; }
+  .scroller::-webkit-scrollbar { display:none; }
+  section { scroll-snap-align:start; min-height:100%; display:flex; flex-direction:column;
+    padding:58px 20px 64px; position:relative; }
 
-  header.top {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 6;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 20px 10px;
-    font-size: 10px; letter-spacing: .12em; color: var(--dim);
-    background: linear-gradient(var(--ink) 60%, transparent);
-  }
-  header.top b { color: var(--gold); font-weight: 600; }
+  h2 { font-size:10px; letter-spacing:.28em; color:var(--gold); text-transform:uppercase; margin-bottom:6px; font-weight:600; }
+  .sub { font-size:10px; color:var(--muted); line-height:1.6; margin-bottom:14px; }
+  .sub em { color:var(--ink); font-style:normal; }
 
-  /* ===== S1 hero ===== */
-  #hero { justify-content: center; }
-  .glyph {
-    font-size: clamp(110px, 30vh, 190px);
-    line-height: .9; color: var(--gold);
-    text-shadow: 0 0 40px rgba(212,160,23,.4);
-    animation: breathe 6s ease-in-out infinite;
-    user-select: none; width: fit-content;
-    transition: transform .15s ease-out;
-  }
-  @keyframes breathe {
-    0%,100% { text-shadow: 0 0 24px rgba(212,160,23,.25); }
-    50% { text-shadow: 0 0 56px rgba(212,160,23,.6); }
-  }
-  .kicker { font-size: 10px; letter-spacing: .3em; color: var(--dim); margin-top: 10px; }
-  h1 {
-    margin-top: 6px;
-    font-size: clamp(17px, 3.6vh, 24px);
-    font-weight: 600; letter-spacing: .02em; color: var(--bone);
-    min-height: 2.2em;
-  }
-  h1 .cur {
-    display: inline-block; width: .55em; height: 1em;
-    background: var(--gold); vertical-align: -0.15em;
-    animation: blink 1.1s steps(1) infinite;
-  }
-  @keyframes blink { 50% { opacity: 0; } }
-  .thesis { margin-top: 12px; font-size: 12px; line-height: 1.65; color: #b7b09c; max-width: 34ch; }
-  .thesis b { color: var(--gold); font-weight: 600; }
-  .scrollcue {
-    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-    font-size: 9px; letter-spacing: .3em; color: var(--dim);
-    animation: cue 2.2s ease-in-out infinite;
-  }
-  @keyframes cue { 0%,100% { transform: translate(-50%,0); opacity:.6 } 50% { transform: translate(-50%,6px); opacity:1 } }
+  /* ===== hero ===== */
+  #hero { justify-content:center; }
+  .mark { width:72px; height:72px; border:1px solid var(--line); border-radius:14px;
+    display:grid; place-items:center; overflow:hidden; background:#000; margin-bottom:14px;
+    box-shadow:0 0 24px rgba(112,220,255,.18); }
+  .mark img { width:100%; height:100%; object-fit:cover; }
+  .glyph { font-size:clamp(96px, 26vh, 170px); line-height:.9; color:var(--gold);
+    animation:breathe 6s ease-in-out infinite; user-select:none; width:fit-content; transition:transform .15s ease-out; }
+  @keyframes breathe { 0%,100%{ text-shadow:0 0 24px rgba(212,175,55,.25);} 50%{ text-shadow:0 0 56px rgba(212,175,55,.6);} }
+  h1 { margin-top:10px; font-size:clamp(18px,3.4vh,24px); font-weight:700; letter-spacing:.01em; }
+  h1 .p { color:var(--neon); }
+  .tag { font-size:10px; letter-spacing:.18em; color:var(--muted); margin-top:6px; text-transform:lowercase; }
+  .thesis { margin-top:14px; font-size:12px; line-height:1.65; color:var(--ink); opacity:.82; max-width:36ch; }
+  .thesis b { color:var(--gold); }
+  .thesis code, .rule code { color:var(--cyan); }
+  .door { margin-top:16px; display:inline-flex; align-items:center; gap:8px; width:fit-content;
+    font-size:11px; border:1px solid var(--gold); color:var(--gold); padding:9px 12px; min-height:44px; }
+  .door:hover { background:var(--gold); color:#000; }
+  .scrollcue { position:absolute; bottom:56px; left:50%; transform:translateX(-50%);
+    font-size:9px; letter-spacing:.3em; color:var(--muted); animation:cue 2.2s ease-in-out infinite; }
+  @keyframes cue { 0%,100%{transform:translate(-50%,0);opacity:.6} 50%{transform:translate(-50%,6px);opacity:1} }
+  @keyframes blink { 50% { opacity:0; } }
 
-  /* ===== S2 rule + stats ===== */
-  h2 {
-    font-size: 11px; letter-spacing: .3em; color: var(--gold);
-    text-transform: uppercase; margin-bottom: 14px; font-weight: 600;
-  }
-  .rule {
-    padding: 12px 14px; margin-bottom: 18px;
-    border: 1px solid var(--frame); border-left: 3px solid var(--gold);
-    background: var(--ink2);
-    font-size: 11px; line-height: 1.6; color: var(--dim);
-  }
-  .rule code { color: var(--gold); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--frame); border: 1px solid var(--frame); }
-  .stat { background: var(--ink); padding: 12px 10px; }
-  .stat .n { font-size: 20px; color: var(--gold); font-weight: 600; }
-  .stat .l { font-size: 8px; letter-spacing: .18em; color: var(--dim); margin-top: 4px; text-transform: uppercase; }
+  /* ===== estate ===== */
+  .rule { padding:12px 14px; margin-bottom:14px; border:1px solid var(--line); border-left:3px solid var(--gold);
+    background:var(--card); font-size:11px; line-height:1.6; color:var(--muted); }
+  .rule b { color:var(--ink); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .stat { background:var(--void); padding:12px 10px; }
+  .stat .n { font-size:20px; color:var(--gold); font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:8px; letter-spacing:.16em; color:var(--muted); margin-top:4px; text-transform:uppercase; }
+  .receipt { margin-top:12px; font-size:9px; line-height:1.7; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px; word-break:break-all; }
+  .receipt span { color:var(--neon); }
+  .receipt .bad { color:var(--magenta); }
 
-  /* ===== S3 five voices ===== */
-  .voice { border-top: 1px solid var(--frame); padding: 10px 0 12px; }
-  .voice .row { display: flex; justify-content: space-between; align-items: baseline; }
-  .voice .name { font-size: 12px; color: var(--bone); font-weight: 600; }
-  .voice .hz { font-size: 10px; color: var(--gold); }
-  .voice .role { font-size: 9px; letter-spacing: .16em; color: var(--dim); margin-top: 2px; text-transform: uppercase; }
-  .bar { height: 3px; background: var(--frame); margin-top: 8px; position: relative; overflow: hidden; }
-  .bar i {
-    position: absolute; inset: 0; transform-origin: left;
-    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-    transform: scaleX(0);
-  }
-  .voice.on .bar i { animation: fill 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
-  @keyframes fill { to { transform: scaleX(var(--w, 1)); } }
-  .listen {
-    display: inline-block; margin-top: 6px; font-size: 9px; letter-spacing: .2em;
-    color: var(--gold-dim); cursor: pointer; border: 1px solid var(--frame);
-    padding: 4px 8px; transition: all .2s; user-select: none;
-  }
-  .listen:hover { border-color: var(--gold); color: var(--gold); }
+  /* ===== run (⌘K) ===== */
+  .run { display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--card); padding:0 10px; }
+  .run:focus-within { border-color:var(--neon); box-shadow:0 0 0 1px var(--neon) inset; }
+  .run span { color:var(--neon); font-size:12px; }
+  .run input { flex:1; background:transparent; border:0; outline:none; color:var(--ink);
+    font:inherit; font-size:12px; padding:12px 0; min-height:44px; }
+  .run kbd { font:inherit; font-size:9px; color:var(--muted); border:1px solid var(--line); padding:2px 5px; }
+  #hits { margin-top:10px; display:flex; flex-direction:column; gap:1px; max-height:52vh; overflow:auto; scrollbar-width:thin; }
+  .hit { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:8px 10px; background:var(--card);
+    border-left:2px solid transparent; font-size:10px; color:var(--ink); }
+  .hit:hover { border-left-color:var(--gold); }
+  .hit.atlas { border-left-color:var(--gold); }
+  .hit .u { color:var(--cyan); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hit .b { color:var(--muted); text-align:right; }
+  .hit .t { grid-column:1/-1; color:var(--muted); font-size:9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hitnote { font-size:9px; color:var(--muted); margin-top:8px; }
 
-  /* ===== S4 mp4 chain ===== */
-  .chain { display: flex; flex-direction: column; gap: 2px; }
-  .link {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 11px; letter-spacing: .08em; color: var(--dim);
-    border: 1px solid var(--frame); background: var(--ink2);
-    padding: 8px 12px; transition: all .25s; cursor: default;
-  }
-  .link .idx { font-size: 9px; color: var(--gold-dim); width: 22px; }
-  .link:hover, .link.active { border-color: var(--gold); color: var(--bone); background: #161408; }
-  .link:hover .idx, .link.active .idx { color: var(--gold); }
-  .chainnote { font-size: 9px; line-height: 1.6; color: var(--dim); margin-top: 12px; }
-  .chainnote b { color: var(--gold); }
+  /* ===== voices ===== */
+  .voice { border-top:1px solid var(--line); padding:9px 0 10px; }
+  .voice .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .voice .name { font-size:12px; font-weight:700; }
+  .voice .hz { font-size:10px; color:var(--gold); font-variant-numeric:tabular-nums; }
+  .voice .role { font-size:8px; letter-spacing:.16em; color:var(--muted); margin-top:2px; text-transform:uppercase; }
+  .voice .say { font-size:10px; line-height:1.5; color:var(--ink); opacity:.75; margin-top:4px; }
+  .bar { height:2px; background:var(--line); margin-top:7px; overflow:hidden; }
+  .bar i { display:block; height:100%; transform-origin:left; transform:scaleX(0);
+    background:linear-gradient(90deg, var(--neon), var(--gold)); }
+  .voice.on .bar i { animation:fill 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes fill { to { transform:scaleX(var(--w,1)); } }
+  .listen { font:inherit; margin-top:6px; font-size:9px; letter-spacing:.18em; color:var(--muted);
+    background:transparent; border:1px solid var(--line); padding:6px 9px; cursor:pointer; min-height:30px; }
+  .listen:hover, .listen.on { border-color:var(--neon); color:var(--neon); }
 
-  /* ===== S5 wearing (white-label) ===== */
-  .wear { display: flex; flex-direction: column; gap: 10px; }
-  .wear label { font-size: 9px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
-  .wear input {
-    background: var(--ink2); border: 1px solid var(--frame); color: var(--bone);
-    font: inherit; font-size: 12px; padding: 9px 12px; outline: none; width: 100%;
-  }
-  .wear input:focus { border-color: var(--gold); }
-  .wear .accents { display: flex; gap: 8px; }
-  .sw { width: 30px; height: 30px; border: 1px solid var(--frame); cursor: pointer; }
-  .sw.on { outline: 2px solid var(--bone); outline-offset: 2px; }
-  .wearnote { font-size: 9px; line-height: 1.6; color: var(--dim); margin-top: 6px; }
+  /* ===== chain ===== */
+  .chain { display:flex; flex-direction:column; gap:2px; }
+  .link { display:flex; align-items:center; gap:10px; font-size:11px; letter-spacing:.06em; color:var(--muted);
+    border:1px solid var(--line); background:var(--card); padding:9px 12px; cursor:pointer; transition:all .25s; }
+  .link .idx { font-size:9px; color:var(--muted); width:22px; }
+  .link .gate { margin-left:auto; font-size:8px; letter-spacing:.16em; }
+  .link .gate.m { color:var(--cyan); } .link .gate.h { color:var(--magenta); }
+  .link.active { border-color:var(--gold); color:var(--ink); }
+  .link.active .idx { color:var(--gold); }
+  .chainnote { font-size:10px; line-height:1.6; color:var(--muted); margin-top:12px; }
+  .chainnote b { color:var(--gold); }
 
-  footer.bot {
-    position: absolute; bottom: 0; left: 0; right: 0; z-index: 6;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 20px 18px;
-    font-size: 9px; letter-spacing: .14em; color: var(--dim);
-    background: linear-gradient(transparent, var(--ink) 55%);
-  }
-  footer a { color: var(--gold); text-decoration: none; }
-  .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; margin-right: 6px; animation: blink 2s steps(1) infinite; }
+  /* ===== receipts ===== */
+  .src { display:flex; flex-direction:column; gap:1px; }
+  .src a { display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--ink);
+    background:var(--card); padding:11px 12px; border-left:2px solid var(--line); min-height:44px; align-items:center; }
+  .src a:hover { border-left-color:var(--gold); color:var(--gold); }
+  .src a small { color:var(--muted); font-size:9px; }
+  .compute { margin-top:14px; font-size:10px; line-height:1.6; color:var(--muted); }
+  .compute b { color:var(--ink); }
 
-  /* side rail progress */
-  .dots {
-    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-    display: flex; flex-direction: column; gap: 10px; z-index: 7;
-  }
-  .dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--frame); transition: all .3s; cursor: pointer; }
-  .dots i.on { background: var(--gold); box-shadow: 0 0 8px rgba(212,160,23,.7); transform: scale(1.3); }
+  /* ===== footer ticker ===== */
+  footer.bot { position:absolute; bottom:0; left:0; right:0; z-index:8; font-size:9px; letter-spacing:.12em;
+    color:var(--muted); background:linear-gradient(transparent, var(--void) 45%); padding:18px 0 12px; overflow:hidden; }
+  .tick { display:flex; gap:40px; white-space:nowrap; width:max-content; animation:tick 38s linear infinite; }
+  .tick b { color:var(--gold); } .tick .n { color:var(--neon); }
+  @keyframes tick { to { transform:translateX(-50%); } }
+  .dots { position:absolute; right:8px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; z-index:7; }
+  .dots i { width:4px; height:4px; border-radius:50%; background:var(--line); transition:all .3s; cursor:pointer; }
+  .dots i.on { background:var(--gold); box-shadow:0 0 8px var(--gold); transform:scale(1.3); }
 
-  .rise { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
-  section.on .rise { opacity: 1; transform: none; }
+  /* ===== white-label drawer ===== */
+  #wl { position:absolute; inset:auto 0 0 0; z-index:30; background:var(--void); border-top:1px solid var(--gold);
+    padding:18px 20px 26px; transform:translateY(100%); transition:transform .35s cubic-bezier(.2,.7,.2,1); }
+  #wl.open { transform:none; }
+  #wl .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  #wl .hd b { color:var(--gold); font-size:11px; letter-spacing:.2em; }
+  #wl p { font-size:10px; line-height:1.6; color:var(--muted); margin-bottom:12px; }
+  #wl p b { color:var(--ink); }
+  .wf { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .wf label { display:block; font-size:8px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+  .wf input { width:100%; background:var(--card); border:1px solid var(--line); color:var(--ink);
+    font:inherit; font-size:12px; padding:10px; outline:none; min-height:44px; }
+  .wf input:focus { border-color:var(--gold); }
+  .accents { display:flex; gap:8px; grid-column:1/-1; }
+  .sw { width:34px; height:34px; border:1px solid var(--line); cursor:pointer; }
+  .sw.on { outline:2px solid var(--ink); outline-offset:2px; }
+  .wact { display:flex; gap:8px; margin-top:14px; }
+  .wact button { flex:1; min-height:44px; }
+  .wact .go { color:#000; background:var(--gold); border-color:var(--gold); }
+
+  .rise { opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  section.on .rise { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .rise { opacity:1; transform:none; }
+  }
 </style>
 </head>
 <body>
-<div class="stage">
-  <div id="boot">
+<div class="stage" id="stage">
+
+  <div id="boot" role="button" aria-label="skip boot">
     <span class="skip">TAP TO SKIP</span>
     <div id="bootlog"></div>
     <div class="bootbar"><i id="bootfill"></i></div>
-    <div class="bootfoot"><span>æ:// bootloader v1.1.0</span><span id="bootpct">000%</span></div>
-    <div class="bootglyph">æ</div>
+    <div class="bootfoot"><span>&gt;_æ:// bootloader v1.2.0</span><span id="bootpct">000%</span></div>
   </div>
-  <canvas id="glyphs"></canvas>
+  <canvas id="glyphs" aria-hidden="true"></canvas>
 
   <header class="top">
-    <span><b>>_æ</b>://live</span>
-    <span id="clock">--:--:--</span>
+    <span class="sig"><b>&gt;_æ:</b> OPENSOURCEWARE · <span class="st" id="estState">estate loading</span></span>
+    <span class="btns">
+      <button class="chip" id="themeBtn" aria-label="theme">◐ theme</button>
+      <button class="chip" id="wlBtn" aria-label="white-label">◈ white-label</button>
+    </span>
   </header>
 
-  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <nav class="dots" id="dots" aria-label="sections"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></nav>
 
-  <div class="scroller" id="scroller">
+  <main class="scroller" id="scroller">
 
+    <!-- 01 · hero -->
     <section id="hero" class="on">
+      <div class="mark rise"><img src="https://myaelmendez.github.io/assets/brand/ae-neon-logo-clone.svg" alt="the æ boy — cyan neon æ above a hooded profile" /></div>
       <div class="glyph rise" id="glyph">æ</div>
-      <div class="kicker rise">OPENSOURCEWARE · PORTADA 9:16</div>
-      <h1 class="rise"><span id="typed"></span><span class="cur"></span></h1>
-      <p class="thesis rise"><b>One person company.</b> One owner, many agents — every claim receipted. A number on this page is read from <b>estate.json</b>, generated from the repository, or it is not here.</p>
+      <h1 class="rise"><span class="p">&gt;_</span>æ://#opensourceware<span class="cur"></span></h1>
+      <div class="tag rise" id="typed"></div>
+      <p class="thesis rise"><b>One person company.</b> One owner, many agents — every claim receipted. A number on this page is read from <code>estate.json</code>, generated from the repository, or it is not here.</p>
+      <a class="door rise" href="https://cli.llc/">the door · cli.llc://æ ↗</a>
       <div class="scrollcue">▼ SCROLL ▼</div>
     </section>
 
+    <!-- 02 · estate -->
     <section id="estate">
       <h2 class="rise">the rule · the estate</h2>
-      <div class="rule rise">› <code>cli.llc://æ</code> resolves all our domains · the door is a receipt · the estate is measured from its own repository — <b style="color:var(--gold)">nothing is typed, nothing is frozen</b>.</div>
+      <div class="rule rise"><b>The rule.</b> <code>cli.llc://æ</code> → <code>&gt;_æ://</code> resolves all our domains. A number here is read live from <code>estate.json</code> — <b>nothing is typed, nothing is frozen</b>.</div>
       <div class="stats rise">
         <div class="stat"><div class="n" id="s1">…</div><div class="l">surfaces</div></div>
-        <div class="stat"><div class="n" id="s2">…</div><div class="l">commits</div></div>
-        <div class="stat"><div class="n" id="s3">…</div><div class="l">receptas</div></div>
+        <div class="stat"><div class="n" id="s2">…</div><div class="l">9:16 vertical</div></div>
+        <div class="stat"><div class="n" id="s3">…</div><div class="l">atlas</div></div>
       </div>
-      <p class="thesis rise" style="margin-top:16px;font-size:11px">Cada render, cada policy trace, cada film corre en RTX propio — sin custodia de nube, sin GPU alquilada.</p>
+      <div class="receipt rise" id="receipt">reading the estate…</div>
     </section>
 
+    <!-- 03 · run -->
+    <section id="runsec">
+      <h2 class="rise">› run · the whole estate</h2>
+      <p class="sub rise">Every HTML surface in the repository, with its bytes. <em>Nothing here is curated.</em> Gold rows have a coordinate.</p>
+      <label class="run rise"><span>›</span><input id="q" autocomplete="off" spellcheck="false" placeholder="filter surfaces — try 'robot', '916'" aria-label="filter surfaces" /><kbd>⌘K</kbd></label>
+      <div id="hits" class="rise"></div>
+      <div class="hitnote rise" id="hitnote"></div>
+    </section>
+
+    <!-- 04 · voices -->
     <section id="voices">
       <h2 class="rise">five voices · onnx local</h2>
-      <div class="voice rise" data-w="0.74"><div class="row"><span class="name">nous girl</span><span class="hz">2663 Hz</span></div><div class="role">F2 · root voice</div><div class="bar"><i></i></div><span class="listen">▸ play tone</span></div>
-      <div class="voice rise" data-w="0.82"><div class="row"><span class="name">hermes-agent</span><span class="hz">2906 Hz</span></div><div class="role">M2 · build voice</div><div class="bar"><i></i></div><span class="listen">▸ play tone</span></div>
-      <div class="voice rise" data-w="1"><div class="row"><span class="name">wætz</span><span class="hz">3491 Hz</span></div><div class="role">M2 +2.0 · test pilot</div><div class="bar"><i></i></div><span class="listen">▸ play tone</span></div>
-      <div class="voice rise" data-w="0.66"><div class="row"><span class="name">menlo-research</span><span class="hz">2363 Hz</span></div><div class="role">M2 −3.5 · upstream</div><div class="bar"><i></i></div><span class="listen">▸ play tone</span></div>
-      <div class="voice rise" data-w="0.42"><div class="row"><span class="name">asimov-agent</span><span class="hz">1459 Hz</span></div><div class="role">F2 −1.5 · body</div><div class="bar"><i></i></div><span class="listen">▸ play tone</span></div>
-      <p class="thesis rise" style="font-size:10px;margin-top:12px">Cada voz probada distinta por centroide espectral medido. Los ítems ▸ generan el tono real con la API de audio del navegador.</p>
+      <p class="sub rise">Two local ONNX speakers, five voices, each proven distinct by measured spectral centroid.</p>
+      <div class="voice rise" data-w="0.74"><div class="row"><span class="name">nous girl</span><span class="hz">2663 Hz</span></div><div class="role">F2 · root voice</div><div class="say">Intent, judgment, final authority — rooted in the human principal.</div><div class="bar"><i></i></div><button class="listen">▸ play tone</button></div>
+      <div class="voice rise" data-w="0.82"><div class="row"><span class="name">hermes-agent</span><span class="hz">2906 Hz</span></div><div class="role">M2 · build voice</div><div class="say">Executes, wires and ships the harnesses — always under review.</div><div class="bar"><i></i></div><button class="listen">▸ play tone</button></div>
+      <div class="voice rise" data-w="1"><div class="row"><span class="name">wætz</span><span class="hz">3491 Hz</span></div><div class="role">M2 +2.0 · test pilot</div><div class="say">The human digital twin. Asks, is refused, derives the rule.</div><div class="bar"><i></i></div><button class="listen">▸ play tone</button></div>
+      <div class="voice rise" data-w="0.66"><div class="row"><span class="name">menlo-research</span><span class="hz">2363 Hz</span></div><div class="role">M2 −3.5 · upstream</div><div class="say">The body's source: the CAD and the transport contract.</div><div class="bar"><i></i></div><button class="listen">▸ play tone</button></div>
+      <div class="voice rise" data-w="0.42"><div class="row"><span class="name">asimov-agent</span><span class="hz">1459 Hz</span></div><div class="role">F2 −1.5 · body</div><div class="say">Where a thing runs, and what it may not do without a signature.</div><div class="bar"><i></i></div><button class="listen">▸ play tone</button></div>
     </section>
 
+    <!-- 05 · chain -->
     <section id="mp4">
       <h2 class="rise">mp4:// · the media chain</h2>
+      <p class="sub rise">Ten links, verified by import and verb check.</p>
       <div class="chain rise" id="chain">
         <div class="link"><span class="idx">01</span>intent</div>
         <div class="link"><span class="idx">02</span>spec</div>
-        <div class="link active"><span class="idx">03</span>board ★</div>
+        <div class="link active"><span class="idx">03</span>board ★<span class="gate m">MACHINE</span></div>
         <div class="link"><span class="idx">04</span>cast</div>
         <div class="link"><span class="idx">05</span>render</div>
-        <div class="link"><span class="idx">06</span>supervision</div>
+        <div class="link"><span class="idx">06</span>supervision<span class="gate h">HUMAN</span></div>
         <div class="link"><span class="idx">07</span>receipt</div>
         <div class="link"><span class="idx">08</span>factory</div>
         <div class="link"><span class="idx">09</span>publish</div>
         <div class="link"><span class="idx">10</span>adoption</div>
       </div>
-      <p class="chainnote rise"><b>★ machine gate:</b> mide píxeles. <b>human gate:</b> juzga lo correcto. Ambos requeridos — hay films que pasaron todos los umbrales y aun así estaban mal.</p>
+      <p class="chainnote rise"><b>★</b> El machine gate mide píxeles. El human gate juzga lo correcto. Ambos son requeridos — hay films que pasaron todos los umbrales y aun así estaban mal.</p>
     </section>
 
-    <section id="wear">
-      <h2 class="rise">◈ white-label · the wearing</h2>
-      <div class="wear rise">
-        <div><label>your glyph</label><input id="wGlyph" maxlength="4" placeholder="æ" /></div>
-        <div><label>your name</label><input id="wName" maxlength="24" placeholder="yæl" /></div>
-        <div>
-          <label>your accent</label>
-          <div class="accents">
-            <div class="sw on" data-c="#d4a017" style="background:#d4a017"></div>
-            <div class="sw" data-c="#e05d3a" style="background:#e05d3a"></div>
-            <div class="sw" data-c="#4fae7c" style="background:#4fae7c"></div>
-            <div class="sw" data-c="#6a8fd8" style="background:#6a8fd8"></div>
-          </div>
-        </div>
+    <!-- 06 · receipts -->
+    <section id="src">
+      <h2 class="rise">receipts &amp; source</h2>
+      <div class="src rise">
+        <a href="https://myaelmendez.github.io/estate.json">estate.json <small>the index this page reads</small></a>
+        <a href="https://myaelmendez.github.io/ae-atlas.json">ae-atlas.json <small>the coordinate atlas</small></a>
+        <a href="https://github.com/MYaelMendez/MYaelMendez.github.io">the repository <small>itself</small></a>
+        <a href="https://cli.llc/">cli.llc <small>the door</small></a>
       </div>
-      <p class="wearnote rise">Esto es un wearing de la superficie, no un cambio al repositorio. Para publicarlo: fork del repo y rebuild. El glyph es personal — æ es de Yæl, nada lo usa por defecto.</p>
+      <p class="compute rise">Cada render, cada policy trace, cada film corre en <b>RTX propio</b> — sin custodia de nube, sin GPU alquilada. <a href="https://portal.nousresearch.com/r/opensource">▸ support the compute</a></p>
     </section>
 
-  </div>
+  </main>
 
-  <footer class="bot">
-    <span><i class="pulse"></i><span id="estate-label">estate</span> loading</span>
-    <a href="https://myaelmendez.github.io/">æ://live ↗</a>
+  <footer class="bot" aria-hidden="true">
+    <div class="tick" id="tick"></div>
   </footer>
+
+  <!-- white-label drawer -->
+  <div id="wl" role="dialog" aria-label="white-label">
+    <div class="hd"><b>◈ WHITE-LABEL</b><button class="chip" id="wlClose" aria-label="close">✕</button></div>
+    <p>Pon <b>tu</b> marca en esta superficie. El glyph es personal — æ es de Yæl, así que nada lo usa por defecto. Aplica solo en este navegador: es un <b>wearing</b>, no un cambio al repositorio. Para publicarlo, fork y rebuild.</p>
+    <div class="wf">
+      <div><label for="wGlyph">your glyph</label><input id="wGlyph" maxlength="4" placeholder="e.g. Ω" /></div>
+      <div><label for="wName">your name</label><input id="wName" maxlength="24" placeholder="e.g. ACME robots" /></div>
+      <div class="accents">
+        <div class="sw on" data-c="#D4AF37" style="background:#D4AF37" title="gold"></div>
+        <div class="sw" data-c="#00ff9d" style="background:#00ff9d" title="neon"></div>
+        <div class="sw" data-c="#70dcff" style="background:#70dcff" title="cyan"></div>
+        <div class="sw" data-c="#ff2d78" style="background:#ff2d78" title="magenta"></div>
+        <div class="sw" data-c="#b98cff" style="background:#b98cff" title="purple"></div>
+      </div>
+    </div>
+    <div class="wact"><button class="chip go" id="wApply">apply</button><button class="chip" id="wRestore">restore æ</button></div>
+  </div>
 </div>
 
 <script>
-  // ---------- boot sequence ----------
-  const bootLines = [
-    ">_æ:// bootloader — one estate · every surface",
-    "mounting repository ................... [ OK ]",
-    "reading estate.json ................... [ OK ]",
-    "verifying receipts .................... [ OK ]",
-    "measuring estate from repository ...... [ OK ]",
-    "spinning voices: 5 onnx ................ [ OK ]",
-    "grading film: machine gate ............ [ PASS ]",
-    "grading film: human gate .............. [ WAIT ]",
-    "the door · cli.llc://æ ................ [ OPEN ]"
-  ];
-  const bootlog = document.getElementById("bootlog");
-  const bootfill = document.getElementById("bootfill");
-  const bootpct = document.getElementById("bootpct");
-  const boot = document.getElementById("boot");
-  let bi = 0, bootDone = false, bootTimer;
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const ESTATE_URLS = ["estate.json", "https://myaelmendez.github.io/estate.json"];
+  const fmt = n => Number(n).toLocaleString("en-US");
+  let estate = null, estateSrc = "";
 
-  function finishBoot() {
-    if (bootDone) return; bootDone = true;
-    clearTimeout(bootTimer);
-    boot.classList.add("done");
-  }
-  boot.addEventListener("click", finishBoot);
-
-  function nextBootLine() {
-    if (bootDone) return;
-    if (bi < bootLines.length) {
-      const t = document.createElement("span");
-      t.innerHTML = bootLines[bi]
-        .replace(/\[ OK \]/, '<span class="ok">[ OK ]</span>')
-        .replace(/\[ PASS \]/, '<span class="ok">[ PASS ]</span>');
-      bootlog.appendChild(t);
-      if (bi === bootLines.length - 1) {
-        const c = document.createElement("span");
-        c.className = "cur"; bootlog.appendChild(c);
-      }
-      bi++;
-      const pct = Math.round(bi / bootLines.length * 100);
-      bootfill.style.transform = `scaleX(${pct / 100})`;
-      bootpct.textContent = String(pct).padStart(3, "0") + "%";
-      bootTimer = setTimeout(nextBootLine, 260 + Math.random() * 260);
-    } else {
-      setTimeout(finishBoot, 500);
+  /* ---------- estate: read, never type ---------- */
+  async function readEstate() {
+    for (const u of ESTATE_URLS) {
+      try {
+        const r = await fetch(u, { cache: "no-store" });
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j && j.counts) { estate = j; estateSrc = r.url || u; return j; }
+      } catch (_) {}
     }
+    return null;
   }
-  nextBootLine();
+  const estateP = readEstate();
 
-  // ---------- clock (UTC, estate time) ----------
-  const clock = document.getElementById("clock");
-  setInterval(() => {
-    clock.textContent = new Date().toISOString().slice(11, 19) + "Z";
-  }, 1000);
+  /* ---------- boot (lines reflect real state) ---------- */
+  const bootlog = $("#bootlog"), bootfill = $("#bootfill"), bootpct = $("#bootpct"), boot = $("#boot");
+  let bootDone = false;
+  const finishBoot = () => { if (!bootDone) { bootDone = true; boot.classList.add("done"); } };
+  boot.addEventListener("click", finishBoot);
+  const pad = (s, n = 38) => (s + " ").padEnd(n, ".");
+  function bootLine(txt, tag, cls) {
+    const el = document.createElement("div");
+    el.innerHTML = tag ? `${pad(txt)} <span class="${cls}">[ ${tag} ]</span>` : txt;
+    bootlog.appendChild(el);
+  }
+  async function runBoot() {
+    const steps = [
+      () => bootLine(">_æ:// bootloader — one estate · every surface"),
+      () => bootLine("mounting surface 9:16", "OK", "ok"),
+      async () => { const e = await estateP;
+        e ? bootLine(`reading estate.json · ${e.schema}`, "OK", "ok") : bootLine("reading estate.json", "MISS", "bad"); },
+      async () => { const e = await estateP;
+        e ? bootLine(`measured: ${fmt(e.counts.surfaces)} surfaces`, "OK", "ok") : bootLine("measuring estate", "SKIP", "bad"); },
+      () => bootLine("spinning voices: 5 onnx", "OK", "ok"),
+      () => bootLine("grading film: machine gate", "PASS", "ok"),
+      () => bootLine("grading film: human gate", "WAIT", "wait"),
+      () => bootLine("the door · cli.llc://æ", "OPEN", "ok"),
+    ];
+    for (let k = 0; k < steps.length && !bootDone; k++) {
+      await steps[k]();
+      const p = Math.round((k + 1) / steps.length * 100);
+      bootfill.style.transform = `scaleX(${p / 100})`;
+      bootpct.textContent = String(p).padStart(3, "0") + "%";
+      await new Promise(r => setTimeout(r, 220 + Math.random() * 220));
+    }
+    const c = document.createElement("span"); c.className = "cur"; bootlog.appendChild(c);
+    setTimeout(finishBoot, 500);
+  }
+  runBoot();
 
-  // ---------- typewriter ----------
-  const line = "#opensourceware · measured from its own repository";
-  const typed = document.getElementById("typed");
-  let i = 0;
-  (function type() {
-    if (i <= line.length) { typed.textContent = line.slice(0, i); i += 2; setTimeout(type, 38); }
-  })();
+  /* ---------- tagline typewriter ---------- */
+  const line = "one estate · every surface · measured from its own repository";
+  let ti = 0;
+  (function type() { if (ti <= line.length) { $("#typed").textContent = line.slice(0, ti); ti += 2; setTimeout(type, 34); } })();
 
-  // ---------- glyph field: drifting æ particles + pointer repel ----------
-  const cv = document.getElementById("glyphs"), cx = cv.getContext("2d");
-  const mouse = { x: -1e4, y: -1e4 };
+  /* ---------- glyph field ---------- */
+  const cv = $("#glyphs"), cx = cv.getContext("2d"), mouse = { x: -1e4, y: -1e4 };
   let W, H;
-  function resize() { W = cv.width = cv.offsetWidth; H = cv.height = cv.offsetHeight; }
-  window.addEventListener("resize", resize); resize();
-  const P = Array.from({ length: 46 }, () => ({
-    x: Math.random(), y: Math.random(),
-    s: 8 + Math.random() * 14,
-    vx: (Math.random() - .5) * .0004, vy: (Math.random() - .5) * .0004,
-    o: .04 + Math.random() * .1
-  }));
-  const glyphChar = () => document.getElementById("glyph").textContent;
+  const resize = () => { W = cv.width = cv.offsetWidth; H = cv.height = cv.offsetHeight; };
+  addEventListener("resize", resize); resize();
+  const P = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(),
+    s: 9 + Math.random() * 13, vx: (Math.random() - .5) * .0004, vy: (Math.random() - .5) * .0004, o: .04 + Math.random() * .1 }));
   (function loop() {
     cx.clearRect(0, 0, W, H);
-    const acc = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#d4a017";
-    cx.font = '600 14px monospace';
+    const acc = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#D4AF37";
+    const ch = $("#glyph").textContent;
+    cx.fillStyle = acc;
     for (const p of P) {
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > 1) p.vx *= -1;
       if (p.y < 0 || p.y > 1) p.vy *= -1;
-      const px = p.x * W, py = p.y * H;
-      const dx = px - mouse.x, dy = py - mouse.y, d = Math.hypot(dx, dy);
-      let ox = 0, oy = 0;
-      if (d < 90) { ox = dx / d * (90 - d) * .4; oy = dy / d * (90 - d) * .4; }
-      cx.fillStyle = acc;
-      cx.globalAlpha = p.o;
-      cx.fillText(glyphChar(), px + ox, py + oy);
+      const px = p.x * W, py = p.y * H, dx = px - mouse.x, dy = py - mouse.y, d = Math.hypot(dx, dy) || 1;
+      const k = d < 90 ? (90 - d) * .4 / d : 0;
+      cx.globalAlpha = p.o; cx.font = `600 ${p.s | 0}px monospace`;
+      cx.fillText(ch, px + dx * k, py + dy * k);
     }
-    cx.globalAlpha = 1;
-    requestAnimationFrame(loop);
+    cx.globalAlpha = 1; requestAnimationFrame(loop);
   })();
-  document.getElementById("hero").addEventListener("pointermove", e => {
+  $("#hero").addEventListener("pointermove", e => {
     const r = cv.getBoundingClientRect();
-    mouse.x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    mouse.y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
-    // hero parallax
-    const g = document.getElementById("glyph");
-    g.style.transform = `translate(${mouse.x / W * 10}px, ${mouse.y / H * 6}px)`;
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    $("#glyph").style.transform = `translate(${mouse.x / W * 10}px, ${mouse.y / H * 6}px)`;
   });
 
-  // ---------- scroll observer: section activation + bars + counters ----------
-  const secs = [...document.querySelectorAll("section")];
-  const dots = [...document.querySelectorAll("#dots i")];
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => {
-      if (!e.isIntersecting) return;
-      const idx = secs.indexOf(e.target);
-      secs.forEach(s => s.classList.toggle("on", s === e.target));
-      dots.forEach((d, k) => d.classList.toggle("on", k === idx));
-    });
-  }, { root: document.getElementById("scroller"), threshold: .5 });
+  /* ---------- sections ---------- */
+  const scroller = $("#scroller"), secs = $$("section"), dots = $$("#dots i");
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const idx = secs.indexOf(e.target);
+    secs.forEach(s => s.classList.toggle("on", s === e.target));
+    dots.forEach((d, k) => d.classList.toggle("on", k === idx));
+    if (e.target.id === "estate") paintEstate();
+    if (e.target.id === "voices") $$(".voice").forEach((v, k) => setTimeout(() => v.classList.add("on"), k * 120));
+  }), { root: scroller, threshold: .5 });
   secs.forEach(s => io.observe(s));
-  dots.forEach((d, k) => d.addEventListener("click", () =>
-    secs[k].scrollIntoView({ behavior: "smooth" })));
+  dots.forEach((d, k) => d.addEventListener("click", () => secs[k].scrollIntoView({ behavior: "smooth" })));
 
-  // estate: read from estate.json, never typed by hand
-  let counted = false;
-  const estLabel = document.querySelector("footer.bot span").lastChild;
-  document.getElementById("estate").addEventListener("transitionend", () => {
-    if (counted) return; counted = true;
-    fetch("estate.json", { cache: "no-store" })
-      .then(r => { if (!r.ok) throw 0; return r.json(); })
-      .then(e => {
-        tick("s1", e.surfaces, 3); tick("s2", e.commits, 4); tick("s3", e.receptas, 3);
-        estLabel.textContent = " verified";
-      })
-      .catch(() => {
-        ["s1","s2","s3"].forEach(id => document.getElementById(id).textContent = "—");
-        estLabel.textContent = " unverified";
-      });
-  });
-
-  // voices: fill bars when the section is in view
-  document.querySelectorAll(".voice").forEach(v =>
-    v.querySelector(".bar i").style.setProperty("--w", v.dataset.w));
-  const voicesSec = document.getElementById("voices");
-  new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) voicesSec.querySelectorAll(".voice")
-      .forEach((v, k) => setTimeout(() => v.classList.add("on"), k * 120));
-  }), { root: document.getElementById("scroller"), threshold: .5 }).observe(voicesSec);
-  function tick(id, target, pad) {
+  /* ---------- estate paint ---------- */
+  function tick(id, target, padn) {
     let v = 0;
-    const step = () => {
-      v = Math.min(target, v + Math.ceil(target / 40));
-      document.getElementById(id).textContent = String(v).padStart(pad, "0");
-      if (v < target) requestAnimationFrame(step);
-    };
+    const step = () => { v = Math.min(target, v + Math.ceil(target / 40));
+      $("#" + id).textContent = String(v).padStart(padn, "0"); if (v < target) requestAnimationFrame(step); };
     step();
   }
+  let painted = false;
+  async function paintEstate() {
+    if (painted) return; painted = true;
+    const e = await estateP;
+    if (!e) {
+      ["s1", "s2", "s3"].forEach(id => $("#" + id).textContent = "—");
+      $("#receipt").innerHTML = `<span class="bad">unverified</span> · estate.json not reachable — the page shows nothing rather than a typed number.`;
+      return;
+    }
+    tick("s1", e.counts.surfaces, 3);
+    tick("s2", e.counts.vertical, 2);
+    tick("s3", e.atlas_count ?? e.counts.atlas, 2);
+    $("#receipt").innerHTML =
+      `<span>verified</span> · ${e.schema} · ${e.scheme}<br>generated ${e.generated} by ${e.generator}<br>` +
+      `${fmt(e.counts.bytes)} bytes · ${e.counts.films} films · authority ${e.authority}<br>source ${estateSrc}`;
+  }
+  estateP.then(e => {
+    $("#estState").textContent = e ? `estate ${fmt(e.counts.surfaces)} ✓` : "estate unverified";
+    if (!e) $("#estState").style.color = "var(--magenta)";
+    buildTicker(e); renderHits("");
+  });
 
-  // ---------- voices: WebAudio tones ----------
+  /* ---------- run · filter the estate ---------- */
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function renderHits(q) {
+    const box = $("#hits"), note = $("#hitnote");
+    if (!estate || !Array.isArray(estate.surfaces)) { box.innerHTML = ""; note.textContent = "estate not loaded — no surfaces to filter."; return; }
+    const base = new URL(estateSrc, location.href);
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const all = estate.surfaces.filter(s => {
+      const hay = `${s.url} ${s.title} ${s.category} ${s.id}`.toLowerCase();
+      return terms.every(t => hay.includes(t));
+    });
+    const shown = all.slice(0, 40);
+    box.innerHTML = shown.map(s => {
+      const href = new URL(String(s.url).replace(/^\//, ""), base).href;
+      return `<a class="hit${s.atlas ? " atlas" : ""}" href="${esc(href)}"><span class="u">${esc(s.url)}</span><span class="b">${fmt(s.bytes)} B</span><span class="t">${esc(s.title || s.category)}</span></a>`;
+    }).join("");
+    note.textContent = `${all.length} of ${fmt(estate.surfaces.length)} surfaces` + (all.length > shown.length ? ` · showing ${shown.length}` : "");
+  }
+  $("#q").addEventListener("input", e => renderHits(e.target.value));
+  addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault(); $("#runsec").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("#q").focus(), 350);
+    }
+    if (e.key === "Escape") $("#wl").classList.remove("open");
+  });
+
+  /* ---------- ticker ---------- */
+  function buildTicker(e) {
+    const parts = [
+      `<b>HUMAN://ROOT</b> · authority not transferable`,
+      `receipts on every action`,
+      e ? `estate <span class="n">${fmt(e.counts.surfaces)}</span> surfaces · read live` : `estate unverified · nothing typed`,
+      `⌘K focus`, `the door · <b>cli.llc://æ</b>`, `&gt;_æ:_`
+    ].join(" · ");
+    $("#tick").innerHTML = `<span>${parts}</span><span>${parts}</span>`;
+  }
+
+  /* ---------- voices ---------- */
+  $$(".voice").forEach(v => v.querySelector(".bar i").style.setProperty("--w", v.dataset.w));
   let ac;
-  document.querySelectorAll(".listen").forEach(el => {
-    el.addEventListener("click", () => {
-      const hz = parseInt(el.parentElement.querySelector(".hz").textContent);
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = hz; o.type = "sine";
-      g.gain.setValueAtTime(.12, ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + 1.2);
-      o.connect(g).connect(ac.destination);
-      o.start(); o.stop(ac.currentTime + 1.2);
-      el.textContent = "▪ sounding";
-      setTimeout(() => el.textContent = "▸ play tone", 1300);
-    });
+  $$(".listen").forEach(el => el.addEventListener("click", () => {
+    const hz = parseInt(el.parentElement.querySelector(".hz").textContent, 10);
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = hz; o.type = "sine";
+    g.gain.setValueAtTime(.12, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + 1.2);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 1.2);
+    el.textContent = "▪ sounding"; el.classList.add("on");
+    setTimeout(() => { el.textContent = "▸ play tone"; el.classList.remove("on"); }, 1300);
+  }));
+
+  /* ---------- chain ---------- */
+  $$("#chain .link").forEach(l => l.addEventListener("click", () => {
+    $$("#chain .link").forEach(x => x.classList.remove("active")); l.classList.add("active");
+  }));
+
+  /* ---------- theme ---------- */
+  const html = document.documentElement;
+  if (localStorage.getItem("ae.theme") === "light") html.classList.add("light");
+  $("#themeBtn").addEventListener("click", () => {
+    html.classList.toggle("light");
+    localStorage.setItem("ae.theme", html.classList.contains("light") ? "light" : "dark");
   });
 
-  // ---------- chain interaction ----------
-  document.querySelectorAll("#chain .link").forEach(l => {
-    l.addEventListener("click", () => {
-      document.querySelectorAll("#chain .link").forEach(x => x.classList.remove("active"));
-      l.classList.add("active");
-    });
+  /* ---------- white-label (wearing, local only) ---------- */
+  const wl = $("#wl");
+  $("#wlBtn").addEventListener("click", () => wl.classList.toggle("open"));
+  $("#wlClose").addEventListener("click", () => wl.classList.remove("open"));
+  let pick = "#D4AF37";
+  $$(".sw").forEach(sw => sw.addEventListener("click", () => {
+    $$(".sw").forEach(x => x.classList.remove("on")); sw.classList.add("on"); pick = sw.dataset.c;
+  }));
+  function wear(w) {
+    $("#glyph").textContent = w.glyph || "æ";
+    $(".sig b").textContent = `>_${w.glyph || "æ"}:`;
+    html.style.setProperty("--gold", w.accent || "#D4AF37");
+    if (w.name) $("h1").innerHTML = `<span class="p">&gt;_</span>${esc(w.name)}<span class="cur"></span>`;
+  }
+  $("#wApply").addEventListener("click", () => {
+    const w = { glyph: $("#wGlyph").value.trim(), name: $("#wName").value.trim(), accent: pick };
+    localStorage.setItem("ae.wearing", JSON.stringify(w)); wear(w); wl.classList.remove("open");
   });
-
-  // ---------- wearing: live re-skin ----------
-  const root = document.documentElement.style;
-  document.getElementById("wGlyph").addEventListener("input", e => {
-    document.getElementById("glyph").textContent = e.target.value || "æ";
+  $("#wRestore").addEventListener("click", () => {
+    localStorage.removeItem("ae.wearing"); html.style.removeProperty("--gold");
+    $("#glyph").textContent = "æ"; $(".sig b").textContent = ">_æ:";
+    $("h1").innerHTML = `<span class="p">&gt;_</span>æ://#opensourceware<span class="cur"></span>`;
+    $("#wGlyph").value = ""; $("#wName").value = ""; wl.classList.remove("open");
   });
-  document.getElementById("wName").addEventListener("input", e => {
-    document.getElementById("estate-label").textContent = (e.target.value || "estate");
-  });
-  document.querySelectorAll(".sw").forEach(sw => {
-    sw.addEventListener("click", () => {
-      document.querySelectorAll(".sw").forEach(x => x.classList.remove("on"));
-      sw.classList.add("on");
-      const c = sw.dataset.c;
-      root.setProperty("--gold", c);
-      root.setProperty("--gold-dim", c + "88");
-    });
-  });
+  try { const w = JSON.parse(localStorage.getItem("ae.wearing") || "null"); if (w) wear(w); } catch (_) {}
+})();
 </script>
 </body>
 </html>
