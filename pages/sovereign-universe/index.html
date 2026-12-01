@@ -126,7 +126,7 @@ header{padding:11px 16px;background:rgba(5,4,10,.97);border-bottom:1px solid var
 
     <div class="sec-lbl">Sovereign Domains <span class="meas" id="dns-stamp">● DNS measuring…</span></div>
     <div class="domain-grid" id="domain-grid"></div>
-    <div class="foot">HUMAN://ROOT · authority not transferable · receipts on every action</div>
+    <div class="foot"><a href="/mendez-lab/pages/lab/" style="color:var(--neon)">← æ LAB · one door</a><br>HUMAN://ROOT · authority not transferable · receipts on every action</div>
   </div>
 
   <div class="panel hidden" id="p1">
@@ -164,12 +164,13 @@ header{padding:11px 16px;background:rgba(5,4,10,.97);border-bottom:1px solid var
     <div class="sec-lbl">Unified Terminal</div>
     <div class="term-box" id="unified-log"></div>
     <div class="cl-reply" id="cl-term"><div class="cl-lbl">KERNEL RESPONSE</div><div id="cl-term-txt"></div></div>
-    <input class="cmd-input" id="main-cmd" placeholder="molt | arise | pods | status | dns | ask [query]…" onkeydown="if(event.key==='Enter')runGlobal()">
+    <input class="cmd-input" id="main-cmd" placeholder="molt | pods | dns | verify | lab | ask [query]…" onkeydown="if(event.key==='Enter')runGlobal()">
   </div>
 
   <div id="pikb"></div>
 </div>
 
+<script src="/aeee-lab/lab/shared/ae-receipts.js"></script>
 <script>
 // ── HUMAN GATE: no API key ever lives in this page. Kernel calls go through Yael's own proxy.
 // Set KERNEL_URL to that proxy (POST {system,messages} → {text}). null = kernel offline.
@@ -203,7 +204,10 @@ function buildHm(){hmEl.innerHTML='';S.hmCells.forEach((v,i)=>{const d=document.
 function hmCommit(){const i=Math.floor(Math.random()*S.hmCells.length);S.hmCells[i]=Math.min(4,(S.hmCells[i]||0)+1);buildHm();}
 buildHm();
 
-async function chainPush(label){const h=await sha256(label+S.chainHead+Date.now());S.chainHead=h.slice(0,8).toUpperCase();S.chainN++;document.getElementById('chain-disp').textContent=`#${S.chainN} · ${S.chainHead}`;return S.chainHead;}
+// ── RECEIPTS: shared æ LAB engine (ae.receipt/0.1), same chain format as llm.store and the Asimov hub
+const RC=window.AE_RECEIPTS?AE_RECEIPTS.open('sovereign-universe'):null;
+function showHead(){const el=document.getElementById('chain-disp');if(RC){el.textContent=`#${RC.length} · ${RC.head().slice(0,8).toUpperCase()}`;el.title='ae.receipt/0.1 · chain sovereign-universe · stored in this browser';}}
+async function chainPush(label){if(RC){const r=await RC.add(label.split('.')[0]||'event',{label});showHead();return r.sha256.slice(0,8).toUpperCase();}const h=await sha256(label+S.chainHead+Date.now());S.chainHead=h.slice(0,8).toUpperCase();S.chainN++;document.getElementById('chain-disp').textContent=`#${S.chainN} · ${S.chainHead}`;return S.chainHead;}
 
 function tlog(msg,cls='',targetId='unified-log'){
   const log=document.getElementById(targetId);if(!log)return;
@@ -237,8 +241,8 @@ const DOMAINS=[
   {name:"æææ.com",icon:"🧿",tag:"polar universe"},
   {name:"yæl.com",icon:"🍊",tag:"identity"},
   {name:"æl.net",icon:"🌐",tag:"network"},
-  {name:"cli.llc",icon:"⌨️",tag:"execution"},
-  {name:"llm.store",icon:"🧠",tag:"intelligence"},
+  {name:"cli.llc",icon:"⌨️",tag:"execution",lab:"/mendez-lab/pages/agentic-webmaster/"},
+  {name:"llm.store",icon:"🧠",tag:"intelligence",lab:"/aeee-lab/lab/llm-store/"},
   {name:"soværeign.com",icon:"🏛️",tag:"governance"},
   {name:"neuromitosis.com",icon:"🧬",tag:"neuromitosis"},
 ];
@@ -264,9 +268,9 @@ const dg=document.getElementById('domain-grid');
 const dnsEls=[];
 DOMAINS.forEach(d=>{
   const el=document.createElement('div');el.className='domain-card';
-  el.innerHTML=`<div class="dc-icon">${d.icon}</div><div class="dc-name">${d.name}</div><div class="dc-tag">${d.tag}</div><div class="dc-dns">● measuring…</div>`;
+  el.innerHTML=`<div class="dc-icon">${d.icon}</div><div class="dc-name">${d.name}</div><div class="dc-tag">${d.tag}${d.lab?' · LAB →':''}</div><div class="dc-dns">● measuring…</div>`;
   const dnsEl=el.querySelector('.dc-dns');dnsEls.push([d,dnsEl]);
-  el.onclick=()=>{const m=S.dns[d.name];tlog(`→ ${d.name} (${puny(d.name)}) ${m?(m.a.length?'A '+m.a.join(' '):'no A'):'…'}`,'c');chainPush(`domain.${d.name}`);hmCommit();};
+  el.onclick=()=>{const m=S.dns[d.name];tlog(`→ ${d.name} (${puny(d.name)}) ${m?(m.a.length?'A '+m.a.join(' '):'no A'):'…'}`,'c');chainPush(`domain.${d.name}`);hmCommit();if(d.lab)setTimeout(()=>location.href=d.lab,350);};
   dg.appendChild(el);
 });
 async function measureAll(){
@@ -338,6 +342,8 @@ function runGlobal(){
   else if(lo==='molt')activateMolt(4);
   else if(lo==='pods')switchTab(0);
   else if(lo==='dns')measureAll();
+  else if(lo==='lab')location.href='/mendez-lab/pages/lab/';
+  else if(lo==='verify'&&RC)RC.verify().then(v=>tlog(v.ok?`chain ok · ${v.n} receipts`:`chain broken at ${v.at}: ${v.reason}`,v.ok?'g':'p'));
   else if(lo==='arise'){nodes.forEach(n=>{n.vx=(Math.random()-.5)*4;n.vy=(Math.random()-.5)*4;});tlog('ARISE — MESH SURGING','o');}
   else if(lo==='burst'){nodes.forEach(n=>{n.vx*=3.5;n.vy*=3.5;});setTimeout(()=>nodes.forEach(n=>{n.vx/=3.5;n.vy/=3.5;}),1200);tlog('BURST','o');}
   else if(lo==='status'){const live=Object.values(S.dns).filter(x=>x.a.length).length;tlog(`stage ${S.moltStage} ◌ · chain #${S.chainN} ${S.chainHead} (session) · dns ${live}/${DOMAINS.length} ● · kernel ${KERNEL_URL?'on':'off'}`,'g');}
@@ -377,7 +383,7 @@ setTimeout(()=>tlog('🧿 SOVEREIGN UNIVERSE ONLINE','g'),300);
 setTimeout(()=>tlog(`NEURAL MESH · ${nodes.length} NODES (canvas)`,'c'),900);
 setTimeout(()=>tlog('KERNEL '+(KERNEL_URL?'via proxy':'OFFLINE · human gate'),'v'),1500);
 setTimeout(()=>tlog('#OSW MUST WIN · #HERMIPHICATION','p'),2100);
-setTimeout(()=>chainPush('boot.sovereign'),400);
+showHead();setTimeout(()=>chainPush('boot.sovereign'),400);
 </script>
 </body>
 </html>
