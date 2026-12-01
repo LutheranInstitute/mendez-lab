@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>æ🧿 SOVEREIGN UNIVERSE · INTERNET OF AGENTS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap');
+:root{--neon:#00ffe7;--hermes:#ff00aa;--polar:#67e8f9;--green:#00ff9f;--gold:#fbbf24;--violet:#a855f7;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#010204;color:#aaffcc;font-family:'JetBrains Mono',monospace;}
+.chassis{max-width:420px;height:100dvh;margin:0 auto;background:#05040a;border:10px solid #111;border-radius:46px;overflow:hidden;box-shadow:0 0 80px rgba(0,255,231,.5);position:relative;display:flex;flex-direction:column;}
+#nc{position:absolute;inset:0;z-index:1;opacity:.28;pointer-events:none;width:100%;height:100%;}
+.scanline{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(0,255,231,.07),transparent);animation:scan 5.5s linear infinite;}
+@keyframes scan{0%{transform:translateY(-150%)}100%{transform:translateY(800%)}}
+header{padding:11px 16px;background:rgba(5,4,10,.97);border-bottom:1px solid var(--neon);display:flex;justify-content:space-between;align-items:center;font-size:10px;z-index:20;flex-shrink:0;}
+.h-logo{display:flex;align-items:center;gap:7px;font-weight:700;letter-spacing:.12em;color:var(--neon);}
+.h-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:8px;opacity:.65;}
+#chain-disp{font-size:8px;color:rgba(255,255,255,.3);letter-spacing:.06em;}
+.gate{font-size:7px;color:var(--gold);letter-spacing:.1em;}
+.tab-bar{display:flex;background:#0a0a0a;border-bottom:1px solid #1a1a1a;z-index:20;flex-shrink:0;}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:10px;cursor:pointer;transition:all .2s;color:#555;letter-spacing:.06em;}
+.tab.active{background:#141414;color:var(--neon);border-bottom:2px solid var(--neon);}
+.tab:active{transform:scale(.95);}
+.panel{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:10;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.panel.hidden{display:none;}
+.panel::-webkit-scrollbar{width:2px;}
+.panel::-webkit-scrollbar-thumb{background:rgba(0,255,231,.2);}
+.core-orb{width:130px;height:130px;margin:8px auto 0;border:5px solid var(--neon);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;background:radial-gradient(circle at 40% 30%,rgba(103,232,249,.6),transparent 70%);box-shadow:0 0 80px rgba(0,255,231,.85),inset 0 0 35px rgba(255,0,170,.4);cursor:pointer;transition:all .35s cubic-bezier(.23,1,.32,1);flex-shrink:0;position:relative;z-index:15;}
+.core-orb:active{transform:scale(1.35);}
+.core-pulse{animation:cp .4s ease-out;}
+@keyframes cp{0%{transform:scale(1)}50%{transform:scale(1.38);box-shadow:0 0 120px rgba(0,255,231,1),inset 0 0 60px rgba(255,0,170,.6);}100%{transform:scale(1)}}
+.domain-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.domain-card{background:rgba(255,255,255,.04);border:1px solid rgba(0,255,231,.2);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.domain-card:active{transform:scale(.93);border-color:var(--neon);background:rgba(0,255,231,.08);}
+.dc-icon{font-size:26px;margin-bottom:6px;}
+.dc-name{font-size:9px;letter-spacing:.08em;color:rgba(0,255,231,.8);}
+.dc-tag{font-size:7px;color:#555;margin-top:2px;letter-spacing:.05em;}
+.dc-dns{font-size:7px;margin-top:4px;letter-spacing:.05em;color:#555;}
+.dc-dns.ok{color:var(--green)}.dc-dns.bad{color:var(--hermes)}
+.sec-lbl{font-size:8px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#555;}
+.sim{color:var(--gold);font-weight:400;letter-spacing:.08em;}
+.meas{color:var(--green);font-weight:400;letter-spacing:.08em;}
+#hm{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;}
+.hmc{aspect-ratio:1;border-radius:1px;background:#0d1117;transition:background .3s;cursor:pointer;}
+.hmc.l1{background:#0e4429}.hmc.l2{background:#006d32}.hmc.l3{background:#26a641}.hmc.l4{background:var(--green);box-shadow:0 0 3px rgba(0,255,159,.5);}
+#molt-strip{display:flex;gap:4px;}
+.ms{flex:1;text-align:center;padding:5px 2px;border-radius:4px;cursor:pointer;font-size:7.5px;letter-spacing:.04em;transition:all .2s;border:1px solid #30363d;color:#6e7681;}
+.ms.curr{border-color:var(--green);background:rgba(0,255,159,.1);color:var(--green);}
+.ms.done{border-color:rgba(0,255,159,.25);color:rgba(0,255,159,.5);}
+.term-box{background:#000;border:1px solid #222;border-radius:8px;padding:10px;font-size:10px;line-height:1.55;max-height:140px;overflow-y:auto;color:#aaffcc;}
+.term-box::-webkit-scrollbar{width:2px;}
+.term-box::-webkit-scrollbar-thumb{background:#222;}
+.tl-g{color:var(--green)}.tl-c{color:var(--neon)}.tl-o{color:var(--gold)}.tl-v{color:var(--violet)}.tl-p{color:var(--hermes)}.tl-d{color:#555}
+.cl-reply{background:rgba(0,255,231,.04);border:1px solid rgba(0,255,231,.18);border-radius:8px;padding:8px 10px;font-size:10px;line-height:1.6;color:#e0f8f5;display:none;}
+.cl-reply.show{display:block;}
+.cl-lbl{font-size:7px;color:rgba(0,255,231,.4);letter-spacing:.18em;text-transform:uppercase;margin-bottom:3px;}
+.tdot{width:4px;height:4px;border-radius:50%;background:var(--neon);display:inline-block;margin-right:3px;animation:tda .8s infinite;}
+.tdot:nth-child(2){animation-delay:.15s}.tdot:nth-child(3){animation-delay:.3s}
+@keyframes tda{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+.cmd-input{width:100%;background:#000;border:1px solid rgba(0,255,231,.25);border-radius:20px;padding:10px 16px;color:var(--neon);font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;}
+.cmd-input::placeholder{color:#333;}
+#pikb{padding:8px 10px 10px;background:#000;border-top:1px solid rgba(192,38,211,.3);display:flex;flex-direction:column;gap:3px;flex-shrink:0;z-index:20;}
+.kb-row{display:flex;gap:3px;}
+.pk{flex:1;padding:7px 2px;text-align:center;font-size:10px;background:rgba(255,255,255,.04);border:1px solid #c026d3;color:#fff;border-radius:5px;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .12s;}
+.pk:active{background:#c026d3;color:#000;transform:scale(.88);}
+.pk.wide{flex:2;}.pk.ae{background:rgba(0,255,231,.1);border-color:var(--neon);color:var(--neon);font-weight:700;}
+.pk.exec{background:var(--neon);color:#000;font-weight:700;}
+.ocw-banner{text-align:center;padding:8px 0 4px;color:var(--neon);font-size:13px;font-weight:700;font-family:'Space Grotesk',sans-serif;letter-spacing:.06em;}
+.hermes-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 0;}
+.hermes-ufo{font-size:64px;animation:ufofloat 3s ease-in-out infinite;}
+@keyframes ufofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.hermes-title{font-size:22px;font-weight:700;color:var(--hermes);letter-spacing:.06em;font-family:'Space Grotesk',sans-serif;}
+.hermes-sub{font-size:10px;color:#555;text-align:center;line-height:1.8;max-width:220px;}
+.hermes-agents{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+.ha{padding:5px 12px;border-radius:20px;font-size:9px;letter-spacing:.1em;border:1px solid;cursor:pointer;transition:.2s;}
+.ha:active{transform:scale(.9);}
+.foot{font-size:7px;color:#444;text-align:center;letter-spacing:.1em;padding:6px 0 2px;}
+</style>
+</head>
+<body>
+<div class="chassis">
+  <canvas id="nc"></canvas>
+  <div class="scanline"></div>
+
+  <header>
+    <div class="h-logo">
+      <span style="font-size:22px;">🧿</span>
+      <div>
+        <div style="font-size:12px;letter-spacing:.1em;">SOVEREIGN UNIVERSE</div>
+        <div style="font-size:8px;color:var(--hermes);letter-spacing:.08em;">INTERNET OF AGENTS</div>
+      </div>
+    </div>
+    <div class="h-right">
+      <div>@yaelmendez · æ</div>
+      <div id="chain-disp" title="session-local SHA-256 chain, resets on reload">#0 · AE00FF82</div>
+      <div class="gate">DRAFT · HUMAN GATE</div>
+    </div>
+  </header>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab(0)">PODS</div>
+    <div class="tab" onclick="switchTab(1)">OCW</div>
+    <div class="tab" onclick="switchTab(2)">HERMES</div>
+    <div class="tab" onclick="switchTab(3)">TERMINAL</div>
+  </div>
+
+  <div class="panel" id="p0">
+    <div class="core-orb" id="core-orb" onclick="pulseCore()">🧿</div>
+    <div style="text-align:center;padding:4px 0 2px;">
+      <div style="font-size:14px;font-weight:700;color:var(--neon);font-family:'Space Grotesk',sans-serif;">LOCAL INFERENCE</div>
+      <div style="font-size:10px;color:var(--hermes);">IS NOT A COMPROMISE</div>
+    </div>
+
+    <div class="sec-lbl">🟩 Contribution Ledger <span class="sim">◌ SIMULATED · taps only</span></div>
+    <div id="hm"></div>
+
+    <div class="sec-lbl">Molt Path <span class="sim">◌ SIMULATED</span></div>
+    <div id="molt-strip">
+      <div class="ms curr" id="ms1" onclick="activateMolt(1)">1<br><span style="font-size:6px">DISC</span></div>
+      <div class="ms" id="ms2" onclick="activateMolt(2)">2<br><span style="font-size:6px">STEEP</span></div>
+      <div class="ms" id="ms3" onclick="activateMolt(3)">3<br><span style="font-size:6px">SERVE</span></div>
+      <div class="ms" id="ms4" onclick="activateMolt(4)">🦞<br><span style="font-size:6px">MOLT</span></div>
+      <div class="ms" id="ms5" onclick="activateMolt(5)">5<br><span style="font-size:6px">GARD</span></div>
+    </div>
+
+    <div class="sec-lbl">Sovereign Domains <span class="meas" id="dns-stamp">● DNS measuring…</span></div>
+    <div class="domain-grid" id="domain-grid"></div>
+    <div class="foot">HUMAN://ROOT · authority not transferable · receipts on every action</div>
+  </div>
+
+  <div class="panel hidden" id="p1">
+    <div class="ocw-banner">æ_OCW · NEUROMITOSIS</div>
+    <div class="sec-lbl">Open Courseware Stream</div>
+    <div class="term-box" id="ocw-log">
+      <div class="tl-g">&gt; OCW KERNEL MOUNTED</div>
+      <div class="tl-c">&gt; NEUROMITOSIS.COM · see DNS on PODS</div>
+      <div class="tl-d">&gt; mount | think | molt | ask</div>
+    </div>
+    <div class="cl-reply" id="cl-ocw"><div class="cl-lbl">KERNEL RESPONSE</div><div id="cl-ocw-txt"></div></div>
+    <input class="cmd-input" id="ocw-cmd" placeholder="mount | think | molt | ask [query]…" onkeydown="if(event.key==='Enter')handleOCW()">
+  </div>
+
+  <div class="panel hidden" id="p2">
+    <div class="hermes-center">
+      <div class="hermes-ufo">🛸</div>
+      <div class="hermes-title">#HERMIPHICATION</div>
+      <div style="font-size:30px;color:var(--violet);">☯️</div>
+      <div class="hermes-sub">One vessel.<br>Infinite agents.<br>Neuromitosis is inevitable.</div>
+      <div class="hermes-agents">
+        <div class="ha" style="border-color:var(--neon);color:var(--neon);" onclick="hermesAgent('nous')">🧠 NOUS</div>
+        <div class="ha" style="border-color:var(--hermes);color:var(--hermes);" onclick="hermesAgent('openclaw')">🦞 CLAW</div>
+        <div class="ha" style="border-color:var(--gold);color:var(--gold);" onclick="hermesAgent('balance')">☯️ BALANCE</div>
+        <div class="ha" style="border-color:var(--violet);color:var(--violet);" onclick="hermesAgent('molt')">🛸 MOLT</div>
+      </div>
+      <div class="cl-reply" id="cl-hermes" style="margin-top:8px;width:100%">
+        <div class="cl-lbl">HERMES KERNEL</div>
+        <div id="cl-hermes-txt"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="p3">
+    <div class="sec-lbl">Unified Terminal</div>
+    <div class="term-box" id="unified-log"></div>
+    <div class="cl-reply" id="cl-term"><div class="cl-lbl">KERNEL RESPONSE</div><div id="cl-term-txt"></div></div>
+    <input class="cmd-input" id="main-cmd" placeholder="molt | arise | pods | status | dns | ask [query]…" onkeydown="if(event.key==='Enter')runGlobal()">
+  </div>
+
+  <div id="pikb"></div>
+</div>
+
+<script>
+// ── HUMAN GATE: no API key ever lives in this page. Kernel calls go through Yael's own proxy.
+// Set KERNEL_URL to that proxy (POST {system,messages} → {text}). null = kernel offline.
+const KERNEL_URL=null;
+
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+
+const S={chainHead:"AE00FF82",chainN:0,moltStage:1,completed:[],hmCells:Array(52).fill(0),chatHist:[],activeTab:0,dns:{}};
+
+const nc=document.getElementById('nc');
+const ctx=nc.getContext('2d');
+let nodes=[];
+function resizeNC(){nc.width=nc.offsetWidth;nc.height=nc.offsetHeight;}
+resizeNC();window.addEventListener('resize',resizeNC);
+function initNodes(){nodes=[];for(let i=0;i<72;i++){nodes.push({x:Math.random()*nc.width,y:Math.random()*nc.height,vx:(Math.random()-.5)*1.3,vy:(Math.random()-.5)*1.3,r:Math.random()*2.2+1.2});}}
+function updateNodes(){
+  for(let i=0;i<nodes.length;i++){const a=nodes[i];for(let j=i+1;j<nodes.length;j++){const b=nodes[j];const dx=b.x-a.x,dy=b.y-a.y;const dsq=dx*dx+dy*dy;if(dsq<1e-4)continue;const d=Math.sqrt(dsq);const f=5800/(dsq+75);const fx=(dx/d)*f*.013;const fy=(dy/d)*f*.013;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy;}}
+  for(const n of nodes){n.vx+=(nc.width/2-n.x)*.00011;n.vy+=(nc.height/2-n.y)*.00011;n.vx*=.97;n.vy*=.97;n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>nc.width)n.vx*=-.75;if(n.y<0||n.y>nc.height)n.vy*=-.75;}
+}
+function drawNodes(){
+  ctx.fillStyle='rgba(5,4,10,.22)';ctx.fillRect(0,0,nc.width,nc.height);
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<138){ctx.strokeStyle=`rgba(0,255,231,${(1-d/138)*.4})`;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+  for(const n of nodes){ctx.fillStyle='#00ffe7';ctx.shadowBlur=7;ctx.shadowColor='#00ffe7';ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();}
+  ctx.shadowBlur=0;
+}
+function neuralLoop(){updateNodes();drawNodes();requestAnimationFrame(neuralLoop);}
+initNodes();neuralLoop();
+
+const hmEl=document.getElementById('hm');
+function buildHm(){hmEl.innerHTML='';S.hmCells.forEach((v,i)=>{const d=document.createElement('div');d.className='hmc'+(v>=4?' l4':v>=3?' l3':v>=2?' l2':v>=1?' l1':'');d.onclick=()=>{S.hmCells[i]=Math.min(4,(S.hmCells[i]||0)+1);buildHm();};hmEl.appendChild(d);});}
+function hmCommit(){const i=Math.floor(Math.random()*S.hmCells.length);S.hmCells[i]=Math.min(4,(S.hmCells[i]||0)+1);buildHm();}
+buildHm();
+
+async function chainPush(label){const h=await sha256(label+S.chainHead+Date.now());S.chainHead=h.slice(0,8).toUpperCase();S.chainN++;document.getElementById('chain-disp').textContent=`#${S.chainN} · ${S.chainHead}`;return S.chainHead;}
+
+function tlog(msg,cls='',targetId='unified-log'){
+  const log=document.getElementById(targetId);if(!log)return;
+  const d=document.createElement('div');d.className=cls?'tl-'+cls:'';d.textContent=msg;
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+  if(log.children.length>80)log.removeChild(log.children[0]);
+  if(targetId!=='unified-log'){const ul=document.getElementById('unified-log');if(ul){const d2=document.createElement('div');d2.className=cls?'tl-'+cls:'tl-d';d2.textContent=msg;ul.appendChild(d2);ul.scrollTop=ul.scrollHeight;}}
+}
+
+const STAGES=["DISCOVERY","STEEP","SERVE","MOLT 🦞","GARDEN"];
+function activateMolt(n){
+  S.moltStage=n;if(!S.completed.includes(n))S.completed.push(n);
+  for(let i=1;i<=5;i++){const el=document.getElementById('ms'+i);el.className='ms'+(i===n?' curr':S.completed.includes(i)?' done':'');}
+  chainPush(`molt.${n}`);hmCommit();
+  tlog(`🦞 Stage ${n}: ${STAGES[n-1]} ◌`,'o');
+  if(n===4){nodes.forEach(nd=>{nd.vx*=3;nd.vy*=3;});setTimeout(()=>nodes.forEach(nd=>{nd.vx/=3;nd.vy/=3;}),1600);}
+}
+
+function pulseCore(){
+  const orb=document.getElementById('core-orb');
+  orb.classList.add('core-pulse');
+  setTimeout(()=>orb.classList.remove('core-pulse'),420);
+  tlog('🧿 POLAR STAR PULSED','g');
+  chainPush('core.pulse');hmCommit();
+  askKernel('What is the state of sovereign local inference?','cl-ocw-txt','cl-ocw');
+}
+
+// ── DOMAINS: resolved live via dns.google DoH (A + NS). Measured, not typed.
+const DOMAINS=[
+  {name:"æ.store",icon:"🛸",tag:"agentic store"},
+  {name:"æææ.com",icon:"🧿",tag:"polar universe"},
+  {name:"yæl.com",icon:"🍊",tag:"identity"},
+  {name:"æl.net",icon:"🌐",tag:"network"},
+  {name:"cli.llc",icon:"⌨️",tag:"execution"},
+  {name:"llm.store",icon:"🧠",tag:"intelligence"},
+  {name:"soværeign.com",icon:"🏛️",tag:"governance"},
+  {name:"neuromitosis.com",icon:"🧬",tag:"neuromitosis"},
+];
+const puny=n=>new URL('https://'+n).hostname;
+async function doh(name,type){
+  const r=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`);
+  return r.json();
+}
+async function measureDomain(d,el){
+  const host=puny(d.name);
+  try{
+    const [a,ns]=await Promise.all([doh(host,'A'),doh(host,'NS')]);
+    const aRecs=(a.Answer||[]).filter(x=>x.type===1).map(x=>x.data);
+    const nsRecs=(ns.Answer||[]).filter(x=>x.type===2).map(x=>x.data.replace(/\.$/,''));
+    const st=a.Status===3?'NXDOMAIN':aRecs.length?`A ${aRecs.length} · ${aRecs[0]}`:nsRecs.length?'NS only · no A':'no answer';
+    S.dns[d.name]={host,status:a.Status,a:aRecs,ns:nsRecs};
+    el.className='dc-dns '+(aRecs.length?'ok':'bad');
+    el.textContent='● '+st;
+    el.title=`${host}\nNS: ${nsRecs.join(', ')||'—'}`;
+  }catch(e){el.className='dc-dns bad';el.textContent='● DoH unreachable';}
+}
+const dg=document.getElementById('domain-grid');
+const dnsEls=[];
+DOMAINS.forEach(d=>{
+  const el=document.createElement('div');el.className='domain-card';
+  el.innerHTML=`<div class="dc-icon">${d.icon}</div><div class="dc-name">${d.name}</div><div class="dc-tag">${d.tag}</div><div class="dc-dns">● measuring…</div>`;
+  const dnsEl=el.querySelector('.dc-dns');dnsEls.push([d,dnsEl]);
+  el.onclick=()=>{const m=S.dns[d.name];tlog(`→ ${d.name} (${puny(d.name)}) ${m?(m.a.length?'A '+m.a.join(' '):'no A'):'…'}`,'c');chainPush(`domain.${d.name}`);hmCommit();};
+  dg.appendChild(el);
+});
+async function measureAll(){
+  document.getElementById('dns-stamp').textContent='● DNS measuring…';
+  await Promise.all(dnsEls.map(([d,el])=>measureDomain(d,el)));
+  const live=Object.values(S.dns).filter(x=>x.a.length).length;
+  const t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  document.getElementById('dns-stamp').textContent=`● MEASURED ${t} · ${live}/${DOMAINS.length} resolve`;
+  tlog(`DNS · ${live}/${DOMAINS.length} domains resolve (dns.google)`,'g');
+}
+measureAll();
+
+function switchTab(n){
+  S.activeTab=n;
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('hidden',i!==n));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+}
+
+const HERMES_MODE={nous:{speed:2.8,msg:'🧠 Hermes intelligence amplified'},openclaw:{speed:0.8,msg:'🦞 OpenClaw grounded'},balance:{speed:1.5,msg:'☯️ Dynamic balance restored'},molt:{speed:3.5,msg:'🛸 MOLT surge — hermiphication active'}};
+function hermesAgent(key){
+  const hm=HERMES_MODE[key];
+  nodes.forEach(n=>{n.vx=(Math.random()-.5)*hm.speed;n.vy=(Math.random()-.5)*hm.speed;});
+  tlog(hm.msg,'v');chainPush(`hermes.${key}`);hmCommit();
+  askKernel(`Hermiphication command: ${key}. Respond as Hermes agent.`,'cl-hermes-txt','cl-hermes');
+}
+
+// ── KERNEL (via Yael's proxy only)
+const sys=()=>`You are the æ🧿 SOVEREIGN UNIVERSE kernel for @yaelmendez — terse, poetic, agentic. 1-2 sentences max. You know: #internetofagents, sovereign domains (æ.store/yæl.com/cli.llc/neuromitosis.com/llm.store/soværeign.com), Molt Path (Discovery→Steep→Serve→Molt🦞→Garden), #hermiphication, local inference. Never invent numbers. Stage: ${S.moltStage}.`;
+
+async function askKernel(prompt,txtId,boxId){
+  const box=document.getElementById(boxId),txt=document.getElementById(txtId);
+  if(!box||!txt)return;
+  box.classList.add('show');
+  if(!KERNEL_URL){
+    txt.textContent='KERNEL OFFLINE · no key in the browser · set KERNEL_URL to your own proxy';
+    tlog('kernel offline (KERNEL_URL not set)','d');
+    setTimeout(()=>box.classList.remove('show'),4000);return;
+  }
+  txt.innerHTML='<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
+  S.chatHist.push({role:'user',content:`[Stage:${S.moltStage}] ${prompt}`});
+  await chainPush('kernel.query');
+  try{
+    const res=await fetch(KERNEL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys(),messages:S.chatHist.slice(-12)})});
+    const d=await res.json();
+    const reply=d.text??d.content?.[0]?.text??"SIGNAL LOST";
+    S.chatHist.push({role:'assistant',content:reply});
+    txt.textContent=reply;
+    tlog(`KERNEL → ${reply.slice(0,50)}`,'c');
+    setTimeout(()=>box.classList.remove('show'),5500);
+  }catch{txt.textContent="SIGNAL LOST — KERNEL ISOLATED";setTimeout(()=>box.classList.remove('show'),3000);}
+}
+
+function handleOCW(){
+  const inp=document.getElementById('ocw-cmd');const raw=inp.value.trim();inp.value='';if(!raw)return;
+  tlog(`> ${raw}`,'c','ocw-log');chainPush(`ocw.${raw.slice(0,20)}`);hmCommit();
+  const lo=raw.toLowerCase();
+  if(lo==='mount')tlog('NEUROMITOSIS MOUNTED','g','ocw-log');
+  else if(lo==='think')tlog('THINKING LAYER ACTIVE','v','ocw-log');
+  else if(lo==='molt')activateMolt(4);
+  else if(lo.startsWith('ask '))askKernel(raw.slice(4),'cl-ocw-txt','cl-ocw');
+  else askKernel(raw,'cl-ocw-txt','cl-ocw');
+}
+
+function runGlobal(){
+  const inp=document.getElementById('main-cmd');const raw=inp.value.trim();inp.value='';if(!raw)return;
+  tlog(`æ> ${raw}`,'c');chainPush(raw.slice(0,30));hmCommit();
+  const lo=raw.toLowerCase();
+  if(/^[1-5]$/.test(lo))activateMolt(parseInt(lo));
+  else if(lo==='molt')activateMolt(4);
+  else if(lo==='pods')switchTab(0);
+  else if(lo==='dns')measureAll();
+  else if(lo==='arise'){nodes.forEach(n=>{n.vx=(Math.random()-.5)*4;n.vy=(Math.random()-.5)*4;});tlog('ARISE — MESH SURGING','o');}
+  else if(lo==='burst'){nodes.forEach(n=>{n.vx*=3.5;n.vy*=3.5;});setTimeout(()=>nodes.forEach(n=>{n.vx/=3.5;n.vy/=3.5;}),1200);tlog('BURST','o');}
+  else if(lo==='status'){const live=Object.values(S.dns).filter(x=>x.a.length).length;tlog(`stage ${S.moltStage} ◌ · chain #${S.chainN} ${S.chainHead} (session) · dns ${live}/${DOMAINS.length} ● · kernel ${KERNEL_URL?'on':'off'}`,'g');}
+  else if(lo.startsWith('ask '))askKernel(raw.slice(4),'cl-term-txt','cl-term');
+  else askKernel(raw,'cl-term-txt','cl-term');
+}
+
+const ROWS=[
+  ['æ','1','2','3','4','5','6','7','8','9'],
+  ['Q','W','E','R','T','Y','U','I','O','P'],
+  ['A','S','D','F','G','H','J','K','L','↵'],
+  ['⇧','Z','X','C','V','B','N','M','.','⌫'],
+];
+const kb=document.getElementById('pikb');
+let lastInput=document.getElementById('main-cmd');
+['main-cmd','ocw-cmd'].forEach(id=>document.getElementById(id).addEventListener('focus',e=>lastInput=e.target));
+ROWS.forEach(row=>{
+  const r=document.createElement('div');r.className='kb-row';
+  row.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='pk'+(k==='æ'?' ae':k==='↵'?' exec wide':'');
+    b.textContent=k;
+    b.onclick=()=>{
+      const activeInput=S.activeTab===1?document.getElementById('ocw-cmd'):S.activeTab===3?document.getElementById('main-cmd'):lastInput;
+      if(k==='↵'){if(S.activeTab===1)handleOCW();else runGlobal();}
+      else if(k==='⌫'){activeInput.value=activeInput.value.slice(0,-1);}
+      else if(k==='æ'){activeInput.value+='æ';tlog('HERMIPHICATION LAYER PULSED','v');chainPush('ae.key');}
+      else if(k==='⇧'){}
+      else{activeInput.value+=k.toLowerCase();}
+    };
+    r.appendChild(b);
+  });
+  kb.appendChild(r);
+});
+
+setTimeout(()=>tlog('🧿 SOVEREIGN UNIVERSE ONLINE','g'),300);
+setTimeout(()=>tlog(`NEURAL MESH · ${nodes.length} NODES (canvas)`,'c'),900);
+setTimeout(()=>tlog('KERNEL '+(KERNEL_URL?'via proxy':'OFFLINE · human gate'),'v'),1500);
+setTimeout(()=>tlog('#OSW MUST WIN · #HERMIPHICATION','p'),2100);
+setTimeout(()=>chainPush('boot.sovereign'),400);
+</script>
+</body>
+</html>
