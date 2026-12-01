@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>æ LAB · una puerta</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&display=swap');
+:root{--void:#050505;--gold:#D4AF37;--neon:#00ff9d;--cyan:#70dcff;--mag:#ff2d78;--pur:#b98cff;--dim:#666;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:#ddd;font-family:'JetBrains Mono',monospace;font-size:12px;min-height:100dvh}
+.wrap{max-width:430px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;color:var(--gold);letter-spacing:.06em}
+.sub{color:var(--dim);font-size:10px;letter-spacing:.12em}
+.lbl{font-size:9px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--neon);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.st{border:1px solid #1d1d1d;border-radius:10px;padding:10px 6px;text-align:center}
+.st .n{font-size:18px;color:var(--cyan);font-weight:700}.st .k{font-size:8px;color:var(--dim);letter-spacing:.1em;margin-top:2px}
+.card{display:block;text-decoration:none;color:inherit;border:1px solid #1d1d1d;border-radius:12px;padding:12px;background:#0a0a0a}
+.card:active{border-color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t{font-size:13px;color:#fff;font-weight:700}.d{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.5}
+.pill{font-size:8px;letter-spacing:.08em;padding:3px 7px;border-radius:20px;border:1px solid #333;color:var(--dim);white-space:nowrap}
+.ok{color:var(--neon);border-color:rgba(0,255,157,.4)}.bad{color:var(--mag);border-color:rgba(255,45,120,.4)}.sim{color:var(--gold);border-color:rgba(212,175,55,.4)}
+.repo{font-size:8px;color:var(--pur);letter-spacing:.08em}
+.doms{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dm{border:1px solid #1d1d1d;border-radius:8px;padding:7px 8px;font-size:10px}
+.dm .s{font-size:8px;margin-top:3px;color:var(--dim)}
+button{font-family:inherit;font-size:10px;background:#0a0a0a;color:var(--neon);border:1px solid rgba(0,255,157,.4);border-radius:20px;padding:8px 14px;cursor:pointer}
+#rlog{font-size:9px;color:var(--dim);line-height:1.6}
+.foot{text-align:center;font-size:8px;color:#444;letter-spacing:.1em;line-height:1.8;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="sub">LUTHERANINSTITUTE · I+D · DRAFT · HUMAN GATE</div>
+    <h1>æ LAB · una puerta</h1>
+    <div class="sub">mendez-lab + aeee-lab · un estate · un recibo · un kernel</div>
+  </div>
+
+  <div class="lbl"><span>Estate</span><b id="est-stamp">● midiendo…</b></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="lbl"><span>Superficies</span><b id="surf-stamp">● sondeando…</b></div>
+  <div id="surfaces" style="display:flex;flex-direction:column;gap:8px"></div>
+
+  <div class="lbl"><span>Recibos · ae.receipt/0.1</span><b id="rc-stamp">en este navegador</b></div>
+  <div id="rlog">—</div>
+  <div><button onclick="verifyAll()">verificar todas las cadenas</button></div>
+
+  <div class="lbl"><span>Dominios · DNS</span><b id="dns-stamp">● midiendo…</b></div>
+  <div class="doms" id="doms"></div>
+
+  <div class="lbl"><span>Kernel</span><b style="color:var(--gold)">◌ apagado</b></div>
+  <div class="d">Una sola ranura KERNEL_URL para todas las páginas: tu proxy en el droplet. Ninguna llave vive en el navegador ni en un repo.</div>
+
+  <div class="foot">HUMAN://ROOT · authority not transferable · receipts on every action<br>#opensourceware · el agente propone, el humano decide</div>
+</div>
+
+<script src="/aeee-lab/lab/shared/ae-receipts.js"></script>
+<script>
+const ESTATE="https://myaelmendez.github.io/estate.json";
+const SURF=[
+  {t:"llm.store LAB",d:"Catálogo vivo de modelos, WebGPU en el navegador, tu nodo Ollama, recibos.",u:"/aeee-lab/lab/llm-store/",repo:"aeee-lab",chain:"llm-store"},
+  {t:"L://ASIMOV hub",d:"Asimov camina la página y pide tu aprobación (mantener para aprobar).",u:"/aeee-lab/lab/asimov/hub/",repo:"aeee-lab",chain:"asimov-hub"},
+  {t:"Sovereign Universe",d:"Internet of Agents: 8 dominios medidos en vivo, molt path, Hermes.",u:"/mendez-lab/pages/sovereign-universe/",repo:"mendez-lab",chain:"sovereign-universe"},
+  {t:"Agentic Webmaster",d:"æOS: auditoría real de dominio (A, MX, SPF, DMARC, HTTPS).",u:"/mendez-lab/pages/agentic-webmaster/",repo:"mendez-lab"},
+  {t:"Portada 9:16",d:"Portada agéntica que lee el estate en vivo.",u:"/mendez-lab/pages/portada-9-16/",repo:"mendez-lab"},
+  {t:"mendez-lab-vault",d:"Bóveda privada: estate.md, voces, cadena, dominios. Memoria de los agentes.",u:"https://github.com/LutheranInstitute/mendez-lab-vault",repo:"privada",ext:true},
+];
+const DOMS=["æ.store","æææ.com","yæl.com","æl.net","cli.llc","llm.store","soværeign.com","neuromitosis.com"];
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==="number"?n.toLocaleString("es-MX"):"—";
+
+async function estate(){
+  try{
+    const e=await (await fetch(ESTATE,{cache:"no-store"})).json(),c=e.counts||{};
+    const mb=c.bytes!=null?(c.bytes/1e6).toFixed(1)+" MB":"—";
+    $("stats").innerHTML=[["superficies",c.surfaces],["9:16",c.vertical],["atlas",e.atlas_count??c.atlas],["films",c.films],["bytes",mb],["schema",e.schema]]
+      .map(([k,v])=>`<div class="st"><div class="n">${typeof v==="number"?fmt(v):v??"—"}</div><div class="k">${k}</div></div>`).join("");
+    $("est-stamp").textContent="● estate.json · "+(e.generated||"").replace(/\s*\(UTC.*\)/,"");
+  }catch(err){$("est-stamp").textContent="● estate inalcanzable";$("est-stamp").style.color="var(--mag)";}
+}
+
+function chainCount(name){try{const j=JSON.parse(localStorage.getItem("ae.receipts."+name)||"[]");return Array.isArray(j)?j.length:0}catch(e){return 0}}
+async function surfaces(){
+  const box=$("surfaces");
+  box.innerHTML=SURF.map((s,i)=>`<a class="card" href="${s.u}" ${s.ext?'target="_blank" rel="noopener"':""}><div class="row"><div class="t">${s.t}</div><span class="pill" id="sp${i}">${s.ext?"privada":"…"}</span></div><div class="d">${s.d}</div><div class="row" style="margin-top:6px"><span class="repo">${s.repo}</span><span class="repo" style="color:var(--dim)">${s.chain?"recibos: "+chainCount(s.chain):""}</span></div></a>`).join("");
+  let up=0,n=0;
+  await Promise.all(SURF.map(async(s,i)=>{if(s.ext)return;n++;const el=$("sp"+i);
+    try{const r=await fetch(s.u,{method:"HEAD",cache:"no-store"});el.textContent="● "+r.status;el.className="pill "+(r.ok?"ok":"bad");if(r.ok)up++;}
+    catch(e){el.textContent="● sin respuesta";el.className="pill bad";}}));
+  $("surf-stamp").textContent=`● ${up}/${n} en línea · ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+}
+
+function chains(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("ae.receipts."))out.push(k.slice(12));}return out.sort();}
+function showChains(){
+  const cs=chains();
+  $("rlog").innerHTML=cs.length?cs.map(c=>`${c} · ${chainCount(c)} recibos`).join("<br>"):"Aún no hay recibos en este navegador. Cada acción en las páginas del laboratorio deja uno.";
+}
+async function verifyAll(){
+  if(!window.AE_RECEIPTS){$("rlog").textContent="motor de recibos no cargó";return;}
+  const cs=chains();if(!cs.length){showChains();return;}
+  const lines=[];
+  for(const c of cs){const v=await AE_RECEIPTS.verify(localStorage.getItem("ae.receipts."+c)||"[]");
+    lines.push(v.ok?`<span style="color:var(--neon)">✓</span> ${c} · ${v.n} · ${String(v.head||"").slice(0,8)}`:`<span style="color:var(--mag)">✗</span> ${c} · roto en ${v.at}: ${v.reason}`);}
+  $("rlog").innerHTML=lines.join("<br>");
+}
+
+async function dns(){
+  $("doms").innerHTML=DOMS.map((d,i)=>`<div class="dm">${d}<div class="s" id="dn${i}">● …</div></div>`).join("");
+  let live=0;
+  await Promise.all(DOMS.map(async(d,i)=>{const host=new URL("https://"+d).hostname,el=$("dn"+i);
+    try{const a=await (await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`)).json();
+      const recs=(a.Answer||[]).filter(x=>x.type===1).map(x=>x.data);
+      if(recs.length){live++;el.style.color="var(--neon)";el.textContent="● "+recs[0]+(recs.length>1?" +"+(recs.length-1):"");}
+      else{el.style.color="var(--mag)";el.textContent=a.Status===3?"● NXDOMAIN":"● sin A";}}
+    catch(e){el.textContent="● DoH inalcanzable";}}));
+  $("dns-stamp").textContent=`● ${live}/${DOMS.length} resuelven · dns.google`;
+}
+
+estate();surfaces();showChains();dns();
+</script>
+</body>
+</html>
