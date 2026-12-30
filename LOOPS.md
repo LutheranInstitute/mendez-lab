@@ -4,6 +4,8 @@ Project loops for mendez-lab. Format follows Forward-Future/loopy (MIT): name, o
 
 ## THE æ LOOP
 
+![THE æ LOOP · Many agents. One principal. · Evidence ≠ Authority · HUMAN://ROOT](assets/ae-loop.jpg)
+
 Many agents. One principal.
 
 🫵 → >_ → 🦞 → 🧶 → 🗳️ → 🔐 → 📟 → 🫵′ ↺
